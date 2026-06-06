@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Nilai Siswa - MI Ma'arif Terpadu Roudlotul Muslimin</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 22px;
+        }
+        h4 {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+        .search-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        label {
+            font-weight: 600;
+            color: #495057;
+        }
+        select {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 16px;
+            width: 100%;
+            background-color: #fff;
+            cursor: pointer;
+        }
+        .rank-badge {
+            background: #f1c40f;
+            color: #2c3e50;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+            margin-top: 5px;
+            display: none;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            display: none;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+            font-weight: 500;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        td:first-child {
+            text-align: left;
+            font-weight: 600;
+            background-color: #fff;
+        }
+        .no-data {
+            text-align: center;
+            color: #95a5a6;
+            padding: 30px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>DASHBOARD PENCARIAN DATA SISWA</h2>
+    <h4>MI Ma'arif Terpadu Roudlotul Muslimin</h4>
+
+    <div class="search-box">
+        <label for="studentSelect">Pilih atau Cari Nama Siswa :</label>
+        <select id="studentSelect" onchange="showData()">
+            <option value="">-- Silakan Pilih Nama --</option>
+            <option value="1">Ahmad Khoirul Anam</option>
+            <option value="2">Ahmad Zaka Wafy</option>
+            <option value="3">Albib Irzaqul Khikam</option>
+        </select>
+        <div id="rankDisplay" class="rank-badge"></div>
+    </div>
+
+    <div class="table-responsive">
+        <div id="placeholderText" class="no-data">Silakan pilih nama siswa terlebih dahulu untuk melihat rekap nilai.</div>
+        
+        <table id="resultTable">
+            <thead>
+                <tr>
+                    <th>Mata Pelajaran</th>
+                    <th>Rapor (Rata2)</th>
+                    <th>Nilai UM</th>
+                    <th>Nilai Akhir</th>
+                    <th>Nilai Ijazah</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // DATA DATABASE SISWA (Aman tersembunyi di sini)
+    const databaseSiswa = {
+        "1": {
+            nama: "Ahmad Khoirul Anam",
+            rank: 12,
+            nilai: [
+                { mapel: "B. INDONESIA", rapor: 80.00, um: 81, akhir: 80.40, ijazah: 80.40 },
+                { mapel: "AKIDAH AKHLAK", rapor: 78.25, um: 92, akhir: 83.75, ijazah: 83.75 },
+                { mapel: "PPKN", rapor: 79.00, um: 81, akhir: 79.80, ijazah: 79.80 },
+                { mapel: "QUR'AN HADIST", rapor: 73.75, um: 75, akhir: 74.25, ijazah: 74.25 },
+                { mapel: "MATEMATIKA", rapor: 75.25, um: 78, akhir: 76.35, ijazah: 76.35 }
+            ]
+        },
+        "2": {
+            nama: "Ahmad Zaka Wafy",
+            rank: 3,
+            nilai: [
+                { mapel: "B. INDONESIA", rapor: 88.25, um: 82, akhir: 85.75, ijazah: 85.75 },
+                { mapel: "AKIDAH AKHLAK", rapor: 89.25, um: 96, akhir: 91.95, ijazah: 91.95 },
+                { mapel: "PPKN", rapor: 91.25, um: 89, akhir: 90.35, ijazah: 90.35 },
+                { mapel: "QUR'AN HADIST", rapor: 87.75, um: 84, akhir: 86.25, ijazah: 86.25 },
+                { mapel: "MATEMATIKA", rapor: 80.75, um: 82, akhir: 81.25, ijazah: 81.25 }
+            ]
+        },
+        "3": {
+            nama: "Albib Irzaqul Khikam",
+            rank: 1,
+            nilai: [
+                { mapel: "B. INDONESIA", rapor: 93.00, um: 95, akhir: 93.80, ijazah: 93.80 },
+                { mapel: "AKIDAH AKHLAK", rapor: 92.25, um: 96, akhir: 93.75, ijazah: 93.75 },
+                { mapel: "PPKN", rapor: 95.75, um: 96, akhir: 95.85, ijazah: 95.85 },
+                { mapel: "QUR'AN HADIST", rapor: 89.75, um: 92, akhir: 90.65, ijazah: 90.65 },
+                { mapel: "MATEMATIKA", rapor: 87.25, um: 90, akhir: 88.35, ijazah: 88.35 }
+            ]
+        }
+    };
+
+    function showData() {
+        const select = document.getElementById("studentSelect");
+        const studentId = select.value;
+        const table = document.getElementById("resultTable");
+        const tbody = document.getElementById("tableBody");
+        const rankDisplay = document.getElementById("rankDisplay");
+        const placeholder = document.getElementById("placeholderText");
+
+        if (studentId === "") {
+            table.style.display = "none";
+            rankDisplay.style.display = "none";
+            placeholder.style.display = "block";
+            return;
+        }
+
+        const student = databaseSiswa[studentId];
+        
+        // Tampilkan Rank
+        rankDisplay.innerHTML = "🏆 Peringkat / Rank: Keluar Ke-" + student.rank;
+        rankDisplay.style.display = "block";
+
+        // Tampilkan Tabel Nilai
+        tbody.innerHTML = "";
+        student.nilai.forEach(item => {
+            let row = `<tr>
+                <td>${item.mapel}</td>
+                <td>${item.rapor}</td>
+                <td>${item.um}</td>
+                <td>${item.akhir}</td>
+                <td>${item.ijazah}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+
+        placeholder.style.display = "none";
+        table.style.display = "table";
+    }
+</script>
+
+</body>
+</html>
